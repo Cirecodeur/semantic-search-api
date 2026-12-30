@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Model files and datasets
+models/
+datasets/
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# IDE
+.idea/
