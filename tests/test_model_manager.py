@@ -64,3 +64,29 @@ def test_concurrent_loading():
 
         assert manager.get_model() is fake_model
         assert model_constructor.call_count == 1
+
+def test_encode_before_loading():
+    manager = ModelManager(MODEL_NAME)
+
+    with pytest.raises(RuntimeError):
+        manager.encode(["Bonjour"])
+
+
+def test_encode_calls_model():
+    manager = ModelManager(MODEL_NAME)
+    fake_model = Mock()
+
+    fake_embeddings = [[0.1, 0.2, 0.3]]
+    fake_model.encode.return_value = fake_embeddings
+
+    with patch(
+        "app.services.model_manager.SentenceTransformer",
+        return_value=fake_model,
+    ):
+        manager.load_model()
+
+        texts = ["Bonjour"]
+        result = manager.encode(texts)
+
+        fake_model.encode.assert_called_once_with(texts)
+        assert result == fake_embeddings
